@@ -46,6 +46,8 @@ from app.routes.groups import router as group_router
 from app.routes.expenses import router as expense_router
 from app.routes.balances import router as balance_router
 from app.routes.settle import router as settle_router
+from app.routes.ai import router as ai_router
+from app.routes.bills import router as bill_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -56,6 +58,8 @@ app.include_router(group_router)
 app.include_router(expense_router)
 app.include_router(balance_router)
 app.include_router(settle_router)
+app.include_router(ai_router)
+app.include_router(bill_router)
 
 @app.get("/")
 def home():
