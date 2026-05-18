@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
+from datetime import datetime
 from app.db.database import Base
 
 class Expense(Base):
@@ -12,4 +13,7 @@ class Expense(Base):
     amount_paise = Column(Integer, nullable=False)
 
     description = Column(String)
+    
     currency = Column(String, default="INR")
+    
+    created_at = Column(DateTime, default=datetime.utcnow)

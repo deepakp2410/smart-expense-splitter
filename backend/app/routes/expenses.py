@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from typing import Optional
+from datetime import datetime
 
 from app.db.database import get_db
 
@@ -53,3 +55,58 @@ def create_expense(expense: ExpenseCreate, db: Session = Depends(get_db)):
         "message": "Expense created successfully",
         "expense_id": db_expense.id
     }
+    
+@router.get("/")
+def get_expenses(
+    payer_id: Optional[int] = None,
+    description: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+
+    query = db.query(Expense)
+
+    if payer_id:
+        query = query.filter(
+            Expense.payer_id == payer_id
+        )
+
+    if description:
+        query = query.filter(
+            Expense.description.ilike(f"%{description}%")
+        )
+
+    if start_date:
+
+        start = datetime.fromisoformat(start_date)
+
+        query = query.filter(
+            Expense.created_at >= start
+        )
+
+    if end_date:
+
+        end = datetime.fromisoformat(end_date)
+
+        query = query.filter(
+            Expense.created_at <= end
+        )
+
+    expenses = query.all()
+
+    result = []
+
+    for expense in expenses:
+
+        result.append({
+            "id": expense.id,
+            "group_id": expense.group_id,
+            "payer_id": expense.payer_id,
+            "amount_paise": expense.amount_paise,
+            "description": expense.description,
+            "currency": expense.currency,
+            "created_at": expense.created_at
+        })
+
+    return result
